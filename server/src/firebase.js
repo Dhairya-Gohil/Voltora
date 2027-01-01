@@ -110,6 +110,58 @@ export function isFirebaseConfigured() {
   return Boolean(getServiceAccountCredential());
 }
 
+export function getFirebaseStatus() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT || '';
+  const trimmed = raw.trim();
+  let parseError = null;
+  if (trimmed && !trimmed.includes('...')) {
+    try {
+      let candidate = trimmed;
+      if (
+        (candidate.startsWith("'") && candidate.endsWith("'")) ||
+        (candidate.startsWith('"') && candidate.endsWith('"'))
+      ) {
+        candidate = candidate.slice(1, -1).trim();
+      }
+      if (!candidate.startsWith('{')) {
+        candidate = Buffer.from(candidate, 'base64').toString('utf-8').trim();
+      }
+      const parsed = JSON.parse(candidate);
+      return {
+        configured: Boolean(
+          (parsed.project_id || parsed.projectId) &&
+            (parsed.client_email || parsed.clientEmail) &&
+            (parsed.private_key || parsed.privateKey)
+        ),
+        source: 'FIREBASE_SERVICE_ACCOUNT',
+        hasEnvVar: true,
+        envLength: trimmed.length,
+        hasProjectId: Boolean(parsed.project_id || parsed.projectId),
+        hasClientEmail: Boolean(parsed.client_email || parsed.clientEmail),
+        hasPrivateKey: Boolean(parsed.private_key || parsed.privateKey),
+        parseError: null,
+      };
+    } catch (err) {
+      parseError = err.message;
+    }
+  }
+
+  return {
+    configured: Boolean(getServiceAccountCredential()),
+    source: findServiceAccountFile()
+      ? 'file'
+      : !isPlaceholder(process.env.FIREBASE_PROJECT_ID) &&
+          !isPlaceholder(process.env.FIREBASE_CLIENT_EMAIL) &&
+          !isPlaceholder(process.env.FIREBASE_PRIVATE_KEY)
+        ? 'individual_env_vars'
+        : 'none',
+    hasEnvVar: Boolean(trimmed),
+    envLength: trimmed.length,
+    startsWithBrace: trimmed.startsWith('{'),
+    parseError,
+  };
+}
+
 export function getDb() {
   if (firestoreDb) return firestoreDb;
   const serviceAccount = getServiceAccountCredential();

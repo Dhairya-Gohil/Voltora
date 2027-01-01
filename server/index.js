@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { authenticate } from './src/authMiddleware.js';
+import { getFirebaseStatus } from './src/firebase.js';
 import {
   authenticateUser,
   createPasswordResetToken,
@@ -128,6 +129,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     dbMode: getDbMode(),
+    firebase: getFirebaseStatus(),
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime()),
   });
