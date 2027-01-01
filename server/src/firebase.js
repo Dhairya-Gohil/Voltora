@@ -49,19 +49,34 @@ function isPlaceholder(val) {
 }
 
 function getServiceAccountCredential() {
-  // 1. Best for Vercel / Cloud hosting
+  // 1. Best for Vercel / Cloud hosting (supports raw JSON, quoted JSON, or base64-encoded JSON)
   if (
     process.env.FIREBASE_SERVICE_ACCOUNT &&
     !process.env.FIREBASE_SERVICE_ACCOUNT.includes('...')
   ) {
     try {
-      const parsed = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+      let raw = process.env.FIREBASE_SERVICE_ACCOUNT.trim();
+      // Strip accidental outer single or double quotes
+      if (
+        (raw.startsWith("'") && raw.endsWith("'")) ||
+        (raw.startsWith('"') && raw.endsWith('"'))
+      ) {
+        raw = raw.slice(1, -1).trim();
+      }
+      // Support base64-encoded service account JSON
+      if (!raw.startsWith('{')) {
+        raw = Buffer.from(raw, 'base64').toString('utf-8').trim();
+      }
+      const parsed = JSON.parse(raw);
       if (parsed.private_key && typeof parsed.private_key === 'string') {
         parsed.private_key = parsed.private_key.replace(/\\n/g, '\n');
       }
+      if (parsed.privateKey && typeof parsed.privateKey === 'string') {
+        parsed.privateKey = parsed.privateKey.replace(/\\n/g, '\n');
+      }
       return parsed;
     } catch (err) {
-      console.error('Invalid FIREBASE_SERVICE_ACCOUNT JSON:', err.message);
+      console.error('Invalid FIREBASE_SERVICE_ACCOUNT:', err.message);
     }
   }
 

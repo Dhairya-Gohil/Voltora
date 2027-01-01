@@ -174,7 +174,7 @@ export default function AuthPage({ onAuthSuccess, dbMode }) {
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] items-center justify-center overflow-x-clip px-4 py-8 transition-colors duration-500 sm:py-12 ${isSignup
+      className={`relative flex min-h-[100dvh] items-center justify-center overflow-hidden px-4 py-8 transition-colors duration-500 sm:py-12 ${isSignup
         ? 'bg-gradient-to-br from-rose-50/90 via-white to-orange-50/70'
         : 'bg-gradient-to-br from-sky-50/90 via-white to-indigo-50/70'
         }`}
