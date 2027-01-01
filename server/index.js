@@ -584,15 +584,19 @@ app.delete('/api/devices/:id/charges/:chargeId', authenticate, async (req, res) 
   }
 });
 
-// Serve built frontend in production
+// Serve built frontend in production (when running as a standalone Node server)
 const clientDistPath = path.resolve(__dirname, '../client/dist');
-if (fs.existsSync(clientDistPath)) {
+if (!process.env.VERCEL && fs.existsSync(clientDistPath)) {
   app.use(express.static(clientDistPath));
   app.get('/{*splat}', (_req, res) => {
     res.sendFile(path.join(clientDistPath, 'index.html'));
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`Server listening on http://localhost:${PORT} (dbMode: ${getDbMode()})`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server listening on http://localhost:${PORT} (dbMode: ${getDbMode()})`);
+  });
+}
+
+export default app;
